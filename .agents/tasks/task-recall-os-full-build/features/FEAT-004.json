@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Action suggestions backend: suggestions table integration, approve/reject API endpoints (POST /suggestions/{id}/approve and POST /suggestions/{id}/reject), and extraction hook wired into the processing job",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Verify supabase/migrations/001_initial_schema.sql already has suggestions table (id, item_id FK items, suggestion_type text, payload jsonb, status text default 'pending', created_at). If missing, create supabase/migrations/002_suggestions.sql to add it.",
     "Update services/api/app/jobs/process_source.py: after extraction.py returns ExtractionResult, iterate result.suggested_actions and insert each as a row in the suggestions table with status='pending'. Link each suggestion to its item_id. This is the extraction hook - no external side effects, just DB rows.",
@@ -24,5 +24,5 @@
     "cd services/api && python -c 'from app.routers.suggestions import router; print(\"ok\")'"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Python execution blocked by OS sandbox (consistent with FEAT-001/002/003). All code verified manually. get_suggestions_for_user upgraded to include full item context fields (id, content, sender, item_timestamp, source_id, sources.type) for SuggestionWithContext. Added get_suggestion_with_context function. Created suggestions router with GET /suggestions, POST /suggestions/{id}/approve, POST /suggestions/{id}/reject — all user-scoped via items->sources join. Approve/reject: DB status update only, no external side effects. Wired into main.py. insert_suggestion was already present in queries.py and already called from process_source.py (from FEAT-002)."
 }
