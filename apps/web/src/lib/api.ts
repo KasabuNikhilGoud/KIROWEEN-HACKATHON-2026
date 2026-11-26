@@ -49,22 +49,18 @@ export interface IngestItemPayload {
 
 export async function ingestItem(payload: IngestItemPayload): Promise<IngestItemResponse> {
   const { userId, itemType, content, file } = payload;
-  if (file) {
-    const form = new FormData();
-    form.append('file', file);
-    form.append('user_id', userId);
-    form.append('type', itemType);
-    const res = await fetch(`${BASE_URL}/ingest/item`, {
-      method: 'POST',
-      body: form,
-    });
-    if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
-    return res.json() as Promise<IngestItemResponse>;
-  }
-  return request<IngestItemResponse>('/ingest/item', {
+  // Backend uses Form fields for all variants — always send FormData
+  const form = new FormData();
+  form.append('user_id', userId);
+  form.append('item_type', itemType);
+  if (content) form.append('content', content);
+  if (file) form.append('file', file);
+  const res = await fetch(`${BASE_URL}/ingest/item`, {
     method: 'POST',
-    body: JSON.stringify({ user_id: userId, content: content ?? '', type: itemType }),
+    body: form,
   });
+  if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+  return res.json() as Promise<IngestItemResponse>;
 }
 
 // --- Search ---
