@@ -40,26 +40,48 @@ export async function ingestExport(
   return res.json() as Promise<IngestExportResponse>;
 }
 
-export async function ingestItem(
-  userId: string,
-  content: string,
-  type: string = 'text',
-): Promise<IngestItemResponse> {
+export interface IngestItemPayload {
+  userId: string;
+  itemType: string;
+  content?: string;
+  file?: File;
+}
+
+export async function ingestItem(payload: IngestItemPayload): Promise<IngestItemResponse> {
+  const { userId, itemType, content, file } = payload;
+  if (file) {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('user_id', userId);
+    form.append('type', itemType);
+    const res = await fetch(`${BASE_URL}/ingest/item`, {
+      method: 'POST',
+      body: form,
+    });
+    if (!res.ok) throw new Error(`API error ${res.status}: ${await res.text()}`);
+    return res.json() as Promise<IngestItemResponse>;
+  }
   return request<IngestItemResponse>('/ingest/item', {
     method: 'POST',
-    body: JSON.stringify({ user_id: userId, content, type }),
+    body: JSON.stringify({ user_id: userId, content: content ?? '', type: itemType }),
   });
 }
 
 // --- Search ---
 
+export interface SearchResponse {
+  results: SearchResult[];
+  total: number;
+  query: string;
+}
+
 export async function search(
   query: string,
   userId: string,
   limit: number = 10,
-): Promise<SearchResult[]> {
-  const params = new URLSearchParams({ query, user_id: userId, limit: String(limit) });
-  return request<SearchResult[]>(`/search?${params.toString()}`);
+): Promise<SearchResponse> {
+  const params = new URLSearchParams({ q: query, user_id: userId, limit: String(limit) });
+  return request<SearchResponse>(`/search?${params.toString()}`);
 }
 
 // --- Ask Recall ---
@@ -73,17 +95,38 @@ export async function ask(question: string, userId: string): Promise<AskResponse
 
 // --- Suggestions ---
 
-export async function getSuggestions(userId: string): Promise<SuggestionWithContext[]> {
+export interface SuggestionsResponse {
+  suggestions: SuggestionWithContext[];
+  total: number;
+}
+
+export async function getSuggestions(
+  userId: string,
+  status?: string,
+): Promise<SuggestionsResponse> {
   const params = new URLSearchParams({ user_id: userId });
-  return request<SuggestionWithContext[]>(`/suggestions?${params.toString()}`);
+  if (status) params.append('status', status);
+  return request<SuggestionsResponse>(`/suggestions?${params.toString()}`);
 }
 
-export async function approveSuggestion(suggestionId: string): Promise<Suggestion> {
-  return request<Suggestion>(`/suggestions/${suggestionId}/approve`, { method: 'POST' });
+export async function approveSuggestion(
+  suggestionId: string,
+  userId: string,
+): Promise<Suggestion> {
+  return request<Suggestion>(
+    `/suggestions/${suggestionId}/approve?user_id=${encodeURIComponent(userId)}`,
+    { method: 'POST' },
+  );
 }
 
-export async function rejectSuggestion(suggestionId: string): Promise<Suggestion> {
-  return request<Suggestion>(`/suggestions/${suggestionId}/reject`, { method: 'POST' });
+export async function rejectSuggestion(
+  suggestionId: string,
+  userId: string,
+): Promise<Suggestion> {
+  return request<Suggestion>(
+    `/suggestions/${suggestionId}/reject?user_id=${encodeURIComponent(userId)}`,
+    { method: 'POST' },
+  );
 }
 
 // --- Health ---
