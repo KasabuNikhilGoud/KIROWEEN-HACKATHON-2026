@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Action suggestions backend: suggestions table integration, approve/reject API endpoints (POST /suggestions/{id}/approve and POST /suggestions/{id}/reject), and extraction hook wired into the processing job",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Verify supabase/migrations/001_initial_schema.sql already has suggestions table (id, item_id FK items, suggestion_type text, payload jsonb, status text default 'pending', created_at). If missing, create supabase/migrations/002_suggestions.sql to add it.",
     "Update services/api/app/jobs/process_source.py: after extraction.py returns ExtractionResult, iterate result.suggested_actions and insert each as a row in the suggestions table with status='pending'. Link each suggestion to its item_id. This is the extraction hook - no external side effects, just DB rows.",

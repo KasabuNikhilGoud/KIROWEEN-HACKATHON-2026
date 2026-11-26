@@ -217,15 +217,17 @@ def get_suggestions_for_user(
     user_id: str,
     status: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Get all suggestions for a user's items (joined through items -> sources)."""
+    """Get all suggestions for a user's items. Scoped via items->sources->user_id."""
     query = (
         db.table("suggestions")
-        .select("*, items!inner(source_id, sources!inner(user_id))")
+        .select(
+            "*, items!inner(id, content, sender, item_timestamp, source_id, sources!inner(user_id, type))"
+        )
         .eq("items.sources.user_id", user_id)
     )
     if status is not None:
         query = query.eq("status", status)
-    result = query.execute()
+    result = query.order("created_at", desc=True).execute()
     return result.data or []
 
 
@@ -250,6 +252,24 @@ def update_suggestion_status(
         db.table("suggestions")
         .update({"status": status})
         .eq("id", suggestion_id)
+        .execute()
+    )
+    return result.data[0] if result.data else None
+
+
+def get_suggestion_with_context(
+    db: Client,
+    suggestion_id: str,
+    user_id: str,
+) -> dict[str, Any] | None:
+    """Get a single suggestion with item context, scoped to user."""
+    result = (
+        db.table("suggestions")
+        .select(
+            "*, items!inner(id, content, sender, item_timestamp, source_id, sources!inner(user_id, type))"
+        )
+        .eq("id", suggestion_id)
+        .eq("items.sources.user_id", user_id)
         .execute()
     )
     return result.data[0] if result.data else None
