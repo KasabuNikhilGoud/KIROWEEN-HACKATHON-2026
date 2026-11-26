@@ -82,6 +82,9 @@ async def ingest_item(
         if item_type == "image":
             raw = f"[File: {file.filename}]"
         else:
+            # Known MVP limitation: PDF bytes are decoded as UTF-8, which
+            # produces mostly replacement characters for binary PDFs. Full PDF
+            # text extraction (e.g. via pypdf) is a post-MVP enhancement.
             raw = file_bytes.decode("utf-8", errors="replace")
         origin = file.filename
     else:

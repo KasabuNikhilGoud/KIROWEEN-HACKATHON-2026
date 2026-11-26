@@ -1,15 +1,20 @@
+from functools import lru_cache
 from typing import Any
-
-from fastapi import Depends
 
 from app.config import settings
 
 
-def get_db_client() -> Any:
-    """Return a Supabase client scoped to service role."""
-    from supabase import Client, create_client  # type: ignore[import-untyped]
+@lru_cache(maxsize=1)
+def _get_cached_db_client() -> Any:
+    """Create and cache a single Supabase client for the process lifetime."""
+    from supabase import create_client  # type: ignore[import-untyped]
 
     return create_client(settings.supabase_url, settings.supabase_service_key)
+
+
+def get_db_client() -> Any:
+    """Return the shared Supabase client (cached; one HTTP session per process)."""
+    return _get_cached_db_client()
 
 
 def get_llm_provider() -> Any:

@@ -136,8 +136,16 @@ def _process_item(
     try:
         chunks = chunk_text(content)
         embeddings = embed_texts(chunks, provider, settings.embedding_model)
-        # MVP: store first chunk embedding on the item row
+        # MVP: store only the first chunk's embedding on the item row.
+        # For production, create one item row per chunk or store all embeddings
+        # in a separate chunks table so long content is fully retrievable.
         if embeddings:
             update_item_embedding(db, item_id, embeddings[0])
+            if len(embeddings) > 1:
+                logger.info(
+                    "Item %s: %d chunks, stored embedding for chunk[0] only (MVP limit)",
+                    item_id,
+                    len(embeddings),
+                )
     except Exception as exc:
         logger.error("Embedding failed for item %s: %s", item_id, exc)

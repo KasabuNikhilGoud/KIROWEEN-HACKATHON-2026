@@ -33,7 +33,12 @@ _TIMESTAMP_RE = re.compile(
     r"^\[(\d{1,2}/\d{1,2}/\d{2,4}),\s*(\d{1,2}:\d{2}(?::\d{2})?)\]\s*"
 )
 
-# Matches " Sender: " after the timestamp
+# Matches " Sender: " after the timestamp.
+# Known limitation: if a sender's display name contains a colon (some locales
+# or group names do), _SENDER_RE will split on the first colon and truncate the
+# sender name, shifting the remainder into content. This is a silent data
+# skew, not a parse error. Fixing it requires the full WhatsApp format spec,
+# which is undocumented; for MVP this edge case is accepted.
 _SENDER_RE = re.compile(r"^([^:]+):\s*(.*)")
 
 # Media placeholder patterns

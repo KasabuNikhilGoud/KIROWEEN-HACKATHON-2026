@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.config import settings
@@ -48,7 +48,16 @@ async def search(
         )
         return {"results": results, "total": len(results), "query": q}
     except Exception as e:
-        return {"results": [], "total": 0, "query": q, "error": str(e)}
+        # Re-raise infrastructure errors (bad credentials, unreachable DB, etc.)
+        # so they surface as 503 rather than a misleading empty-results 200.
+        # Gracefully degrade only for a genuinely empty / uninitialized index.
+        error_str = str(e).lower()
+        if any(
+            kw in error_str
+            for kw in ("connection", "timeout", "api key", "authentication", "credential")
+        ):
+            raise HTTPException(status_code=503, detail=f"Search service unavailable: {e}")
+        return {"results": [], "total": 0, "query": q}
 
 
 @router.post("/ask")

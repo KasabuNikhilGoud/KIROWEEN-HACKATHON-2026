@@ -217,7 +217,13 @@ def get_suggestions_for_user(
     user_id: str,
     status: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Get all suggestions for a user's items. Scoped via items->sources->user_id."""
+    """Get all suggestions for a user's items. Scoped via items->sources->user_id.
+
+    Flattens the nested ``items`` join into top-level fields so the result
+    matches the ``SuggestionWithContext`` Pydantic model and the frontend type
+    (which expect ``item_content``, ``item_sender``, ``item_timestamp``,
+    ``source_id`` at the top level, not nested under ``items``).
+    """
     query = (
         db.table("suggestions")
         .select(
@@ -228,7 +234,21 @@ def get_suggestions_for_user(
     if status is not None:
         query = query.eq("status", status)
     result = query.order("created_at", desc=True).execute()
-    return result.data or []
+    rows = result.data or []
+
+    # Flatten the nested items join into top-level fields for SuggestionWithContext
+    flattened: list[dict[str, Any]] = []
+    for row in rows:
+        item = row.pop("items", {}) or {}
+        # Supabase may return a list when using !inner joins
+        if isinstance(item, list):
+            item = item[0] if item else {}
+        row["item_content"] = item.get("content", "")
+        row["item_sender"] = item.get("sender")
+        row["item_timestamp"] = item.get("item_timestamp")
+        row["source_id"] = item.get("source_id", "")
+        flattened.append(row)
+    return flattened
 
 
 def update_suggestion_status(

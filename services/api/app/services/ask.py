@@ -8,9 +8,11 @@ from app.providers.base import LLMProvider
 from app.services.search import hybrid_search
 from supabase import Client  # type: ignore[import-untyped]
 
-# UUID pattern used to extract [ITEM:uuid] references from LLM output
+# UUID pattern used to extract [ITEM:uuid] references from LLM output.
+# re.IGNORECASE handles uppercase UUIDs that GPT-4o occasionally returns.
 _ITEM_REF_RE = re.compile(
-    r"\[ITEM:([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\]"
+    r"\[ITEM:([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\]",
+    re.IGNORECASE,
 )
 
 _NOT_FOUND_MSG = "not found in your captured information"
@@ -77,8 +79,10 @@ def ask_recall(
 
     response = provider.complete([{"role": "user", "content": prompt}], model=llm_model)
 
-    # Extract cited IDs and apply hallucination guard
-    cited_ids: set[str] = set(_ITEM_REF_RE.findall(response))
+    # Extract cited IDs and apply hallucination guard.
+    # Normalize to lowercase so uppercase UUIDs from the LLM are still matched
+    # against the (always lowercase) chunk_id_set from the DB.
+    cited_ids: set[str] = {uid.lower() for uid in _ITEM_REF_RE.findall(response)}
     valid_cited_ids: set[str] = cited_ids & chunk_id_set
 
     # Build citation objects, keeping only validated IDs

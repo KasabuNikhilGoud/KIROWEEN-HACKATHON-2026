@@ -24,10 +24,16 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,  # Must be False when allow_origins is "*" (CORS spec)
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Known MVP limitation: user_id is a client-supplied query parameter with no
+# token verification. Any caller who knows (or guesses) a user_id can read or
+# modify that user's data. Authentication (JWT/session → server-derived user_id)
+# is a post-hackathon requirement. For the demo, "demo-user" is the single
+# known user stored in localStorage.
 
 app.include_router(ingest.router)
 app.include_router(search_router.router)
