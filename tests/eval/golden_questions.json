@@ -1,0 +1,72 @@
+[
+  {
+    "id": "Q001",
+    "question": "What was the internship link shared?",
+    "expected_contains": "careers.techcorp.com",
+    "category": "link_retrieval",
+    "notes": "Should find the URL shared by Alice"
+  },
+  {
+    "id": "Q002",
+    "question": "What is the deadline for the internship application?",
+    "expected_contains": "March 20",
+    "category": "deadline",
+    "notes": "Should find the specific date mentioned"
+  },
+  {
+    "id": "Q003",
+    "question": "Who shared the internship link?",
+    "expected_contains": "Alice",
+    "category": "person",
+    "notes": "Should identify Alice as the sender"
+  },
+  {
+    "id": "Q004",
+    "question": "What was decided in the meeting on March 20?",
+    "expected_contains": "search feature",
+    "category": "decision",
+    "notes": "Should find decision recorded in chat: auth approved, routing merged, next sprint on search"
+  },
+  {
+    "id": "Q005",
+    "question": "What documents were shared?",
+    "expected_contains": "pdf",
+    "category": "files",
+    "notes": "Should find Q1_Project_Report_2024.pdf and API_Design_v2.pdf references"
+  },
+  {
+    "id": "Q006",
+    "question": "What tasks need to be done?",
+    "expected_contains": "unit tests",
+    "category": "tasks",
+    "notes": "Should find TODO: write unit tests by March 25, CI pipeline, search indexing"
+  },
+  {
+    "id": "Q007",
+    "question": "What is the contact information shared?",
+    "expected_contains": "sjohnson@techcorp.com",
+    "category": "contact",
+    "notes": "Should find Sarah Johnson's email and phone shared by Alice"
+  },
+  {
+    "id": "Q008",
+    "question": "What was the meeting agenda on March 18?",
+    "expected_contains": "REST",
+    "category": "meeting",
+    "notes": "Should find: REST vs GraphQL decision, auth approach, and timeline"
+  },
+  {
+    "id": "Q009",
+    "question": "What links were shared in the last week of March?",
+    "expected_contains": "github.com",
+    "category": "temporal_link",
+    "notes": "Should find GitHub PR links shared March 25-28"
+  },
+  {
+    "id": "Q010",
+    "question": "Who are the people participating in the chat?",
+    "expected_contains": "Charlie",
+    "category": "people",
+    "notes": "Should list Alice, Bob, and Charlie as the participants"
+  }
+]
