@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Ingestion backend: WhatsApp parser, LLM provider adapter, extraction job, embeddings pipeline, and ingest API endpoints (POST /ingest/export and POST /ingest/item)",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create services/api/app/parser/whatsapp.py: pure function parse_export(text: str) -> list[Message]. Message is a Pydantic model with fields: sender, timestamp (datetime), content, is_media (bool), media_type (str|None), is_system (bool). Handle: standard format '[dd/mm/yy, hh:mm:ss] Sender: message', multiline messages (lines not starting with '[' are continuations), media placeholders ('<attached: ...>' or '<Media omitted>'), system messages (lines like 'Messages and calls are end-to-end encrypted'). Raise ParseError with detail for empty/malformed files.",
     "Create tests/test_parser.py: pytest fixtures with 5 real-format WhatsApp export strings covering 1:1 chat, group chat with multiple senders, multiline message, media placeholder, system message, non-English content. Assert parse_export returns correct Message objects for each. Assert ParseError raised for empty string and garbage input.",

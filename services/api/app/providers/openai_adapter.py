@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import Any
 
 from app.config import settings
@@ -8,21 +10,22 @@ class OpenAIAdapter(LLMProvider):
     """OpenAI provider adapter for chat completion and embeddings."""
 
     def __init__(self) -> None:
-        from openai import AsyncOpenAI
+        from openai import OpenAI
 
-        self._client = AsyncOpenAI(api_key=settings.openai_api_key)
+        self._client = OpenAI(api_key=settings.openai_api_key)
 
-    async def complete(self, messages: list[dict[str, Any]], **kwargs: Any) -> str:
-        response = await self._client.chat.completions.create(
-            model=kwargs.get("model", settings.llm_model),
+    def complete(self, messages: list[dict[str, Any]], model: str, **kwargs: Any) -> str:
+        response = self._client.chat.completions.create(
+            model=model,
             messages=messages,  # type: ignore[arg-type]
+            **kwargs,
         )
         content = response.choices[0].message.content
         return content or ""
 
-    async def embed(self, text: str) -> list[float]:
-        response = await self._client.embeddings.create(
-            model=settings.embedding_model,
-            input=text,
+    def embed(self, texts: list[str], model: str) -> list[list[float]]:
+        response = self._client.embeddings.create(
+            model=model,
+            input=texts,
         )
-        return response.data[0].embedding
+        return [item.embedding for item in response.data]
