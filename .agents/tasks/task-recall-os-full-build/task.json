@@ -1,0 +1,7 @@
+{
+  "task_id": "task-recall-os-full-build",
+  "task_description": "Build Recall OS from scratch: greenfield full-stack personal information retrieval system with Next.js PWA frontend, Python FastAPI backend, Supabase/pgvector DB, WhatsApp export ingestion, hybrid search, Ask Recall with citations, and human-in-the-loop action suggestions",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}

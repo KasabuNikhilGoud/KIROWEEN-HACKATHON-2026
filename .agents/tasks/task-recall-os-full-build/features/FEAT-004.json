@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Action suggestions backend: suggestions table integration, approve/reject API endpoints (POST /suggestions/{id}/approve and POST /suggestions/{id}/reject), and extraction hook wired into the processing job",
+  "status": "pending",
+  "steps": [
+    "Verify supabase/migrations/001_initial_schema.sql already has suggestions table (id, item_id FK items, suggestion_type text, payload jsonb, status text default 'pending', created_at). If missing, create supabase/migrations/002_suggestions.sql to add it.",
+    "Update services/api/app/jobs/process_source.py: after extraction.py returns ExtractionResult, iterate result.suggested_actions and insert each as a row in the suggestions table with status='pending'. Link each suggestion to its item_id. This is the extraction hook - no external side effects, just DB rows.",
+    "Create services/api/app/routers/suggestions.py: GET /suggestions?user_id=&status= -> {suggestions: list[SuggestionWithContext]}. SuggestionWithContext extends Suggestion with item context (content snippet, sender, timestamp, source_id). POST /suggestions/{suggestion_id}/approve?user_id= -> {id, status: 'approved'}. POST /suggestions/{suggestion_id}/reject?user_id= -> {id, status: 'rejected'}. All endpoints must verify the suggestion belongs to the requesting user (join through items -> sources -> user_id). Approved suggestions in MVP: update status only, NO external side effects (no email, no calendar API calls).",
+    "Create tests/test_suggestions.py: test that approving a suggestion sets status to 'approved'. Test that rejecting sets status to 'rejected'. Test that a user cannot approve another user's suggestion (403). Test that approved suggestions do NOT trigger any external calls (assert no network calls made in the approve handler).",
+    "Wire suggestions router into services/api/app/main.py.",
+    "Update services/api/app/db/queries.py with suggestion CRUD: insert_suggestion, get_suggestions_for_user, update_suggestion_status, get_suggestion_with_context."
+  ],
+  "acceptance_criteria": [
+    "POST /suggestions/{id}/approve returns {id, status: 'approved'} and updates DB row",
+    "POST /suggestions/{id}/reject returns {id, status: 'rejected'} and updates DB row",
+    "GET /suggestions?user_id=X only returns suggestions belonging to user X (user-scoped)",
+    "Approving a suggestion in MVP creates NO external side effects",
+    "python -m pytest tests/test_suggestions.py -v passes"
+  ],
+  "verification": [
+    "cd services/api && python -m pytest tests/test_suggestions.py -v",
+    "cd services/api && python -m ruff check app/ tests/",
+    "cd services/api && python -c 'from app.routers.suggestions import router; print(\"ok\")'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

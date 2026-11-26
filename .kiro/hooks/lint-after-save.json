@@ -2,11 +2,18 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "lint-after-save",
-      "description": "Run linter/formatter after saving source files",
+      "name": "lint-python-after-save",
+      "description": "Run ruff on saved Python files",
       "trigger": "PostFileSave",
-      "matcher": "\\.(ts|tsx|js|jsx|py)$",
-      "action": { "type": "command", "command": "echo 'lint hook placeholder'" }
+      "matcher": "\\.py$",
+      "action": { "type": "command", "command": "cd services/api && python -m ruff check --fix ${file}" }
+    },
+    {
+      "name": "lint-ts-after-save",
+      "description": "Run ESLint on saved TypeScript files",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": { "type": "command", "command": "cd apps/web && npx eslint --fix ${file}" }
     }
   ]
 }
