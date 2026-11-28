@@ -1,28 +1,72 @@
-let ctx: AudioContext | null = null;
-let muted = localStorage.getItem("haunt_muted") === "true";
-let ambienceOn = false;
-let ambienceNodes: { stop: () => void } | null = null;
+const STORAGE_KEY = "haunt_muted";
+const AMBIENCE_FADE = 0.25;
 
-function getCtx(): AudioContext {
-  if (!ctx) ctx = new AudioContext();
-  if (ctx.state === "suspended") ctx.resume();
+type AudioContextConstructor = new () => AudioContext;
+type Ambience = { stop: () => void };
+
+let ctx: AudioContext | null = null;
+let muted = readMuted();
+let ambienceOn = false;
+let ambience: Ambience | null = null;
+
+function readMuted(): boolean {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function persistMuted(value: boolean): void {
+  if (typeof localStorage === "undefined") return;
+  try {
+    localStorage.setItem(STORAGE_KEY, String(value));
+  } catch {
+    return;
+  }
+}
+
+function audioContextConstructor(): AudioContextConstructor | null {
+  if (typeof window === "undefined") return null;
+  const ctor =
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
+  return typeof ctor === "function" ? ctor : null;
+}
+
+function getCtx(): AudioContext | null {
+  const Ctor = audioContextConstructor();
+  if (!Ctor) return null;
+  if (!ctx) ctx = new Ctor();
+  if (ctx.state === "suspended") void ctx.resume().catch(() => undefined);
   return ctx;
 }
 
-export function isMuted(): boolean { return muted; }
-export function isAmbienceOn(): boolean { return ambienceOn; }
+function stopAmbience(): void {
+  ambience?.stop();
+  ambience = null;
+  ambienceOn = false;
+}
 
-export function toggleMute(): boolean {
-  muted = !muted;
-  localStorage.setItem("haunt_muted", String(muted));
-  if (muted) toggleAmbience(false);
+export function isMuted(): boolean {
   return muted;
 }
 
-/** Eerie pitch-dropping saw + bandpass + noise burst — for exorcising memories */
+export function isAmbienceOn(): boolean {
+  return ambienceOn;
+}
+
+export function toggleMute(): boolean {
+  muted = !muted;
+  persistMuted(muted);
+  if (muted) stopAmbience();
+  return muted;
+}
+
 export function playExorcise(): void {
   if (muted) return;
   const ac = getCtx();
+  if (!ac) return;
   const now = ac.currentTime;
 
   const osc = ac.createOscillator();
@@ -30,28 +74,28 @@ export function playExorcise(): void {
   osc.frequency.setValueAtTime(440, now);
   osc.frequency.exponentialRampToValueAtTime(60, now + 0.6);
 
-  const bp = ac.createBiquadFilter();
-  bp.type = "bandpass";
-  bp.frequency.value = 800;
-  bp.Q.value = 4;
+  const bandpass = ac.createBiquadFilter();
+  bandpass.type = "bandpass";
+  bandpass.frequency.value = 800;
+  bandpass.Q.value = 4;
 
   const gain = ac.createGain();
   gain.gain.setValueAtTime(0.35, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
 
-  osc.connect(bp);
-  bp.connect(gain);
+  osc.connect(bandpass);
+  bandpass.connect(gain);
   gain.connect(ac.destination);
   osc.start(now);
   osc.stop(now + 0.65);
 
-  // noise burst
-  const bufLen = ac.sampleRate * 0.15;
-  const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-  const data = buf.getChannelData(0);
-  for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+  const length = Math.floor(ac.sampleRate * 0.15);
+  const buffer = ac.createBuffer(1, length, ac.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+
   const noise = ac.createBufferSource();
-  noise.buffer = buf;
+  noise.buffer = buffer;
   const noiseGain = ac.createGain();
   noiseGain.gain.setValueAtTime(0.18, now);
   noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
@@ -60,22 +104,21 @@ export function playExorcise(): void {
   noise.start(now);
 }
 
-/** Ethereal high sine harmonic chime — for Séance summons and new memories */
 export function playSummon(): void {
   if (muted) return;
   const ac = getCtx();
+  if (!ac) return;
   const now = ac.currentTime;
-  const freqs = [880, 1320, 1760];
 
-  freqs.forEach((f, i) => {
+  [880, 1320, 1760].forEach((frequency, index) => {
     const osc = ac.createOscillator();
     osc.type = "sine";
-    osc.frequency.value = f;
+    osc.frequency.value = frequency;
 
     const gain = ac.createGain();
-    const delay = i * 0.07;
+    const delay = index * 0.07;
     gain.gain.setValueAtTime(0, now + delay);
-    gain.gain.linearRampToValueAtTime(0.18 - i * 0.04, now + delay + 0.04);
+    gain.gain.linearRampToValueAtTime(0.18 - index * 0.04, now + delay + 0.04);
     gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 1.2);
 
     osc.connect(gain);
@@ -85,18 +128,16 @@ export function playSummon(): void {
   });
 }
 
-/** Low dissonant tritone drone — for viewing or resolving memory conflicts */
 export function playHaunting(): void {
   if (muted) return;
   const ac = getCtx();
+  if (!ac) return;
   const now = ac.currentTime;
-  // tritone = root + augmented 4th (×√2)
-  const freqs = [110, 110 * Math.SQRT2];
 
-  freqs.forEach((f) => {
+  [110, 110 * Math.SQRT2].forEach((frequency) => {
     const osc = ac.createOscillator();
     osc.type = "sine";
-    osc.frequency.value = f;
+    osc.frequency.value = frequency;
 
     const gain = ac.createGain();
     gain.gain.setValueAtTime(0, now);
@@ -111,10 +152,9 @@ export function playHaunting(): void {
   });
 }
 
-/** Soft 200ms ethereal blip — for card hover */
 export function playSpiritHover(): void {
-  if (muted) return;
-  const ac = getCtx();
+  if (muted || !ctx) return;
+  const ac = ctx;
   const now = ac.currentTime;
 
   const osc = ac.createOscillator();
@@ -132,61 +172,71 @@ export function playSpiritHover(): void {
   osc.stop(now + 0.2);
 }
 
-/** Procedural spooky wind — filtered brown noise + slow LFO sweep */
 export function toggleAmbience(enable?: boolean): boolean {
-  const ac = getCtx();
   const next = enable ?? !ambienceOn;
 
   if (!next) {
-    ambienceNodes?.stop();
-    ambienceNodes = null;
-    ambienceOn = false;
+    stopAmbience();
     return false;
   }
+  if (muted || ambienceOn) return ambienceOn;
 
-  if (ambienceOn) return true;
+  const ac = getCtx();
+  if (!ac) return false;
 
-  // brown noise via IIR-style accumulation
-  const bufSec = 4;
-  const bufLen = ac.sampleRate * bufSec;
-  const buf = ac.createBuffer(1, bufLen, ac.sampleRate);
-  const data = buf.getChannelData(0);
+  const seconds = 4;
+  const length = Math.floor(ac.sampleRate * seconds);
+  const buffer = ac.createBuffer(1, length, ac.sampleRate);
+  const data = buffer.getChannelData(0);
   let last = 0;
-  for (let i = 0; i < bufLen; i++) {
+  for (let i = 0; i < length; i += 1) {
     const white = Math.random() * 2 - 1;
     last = (last + 0.02 * white) / 1.02;
-    data[i] = last * 12; // normalise
+    data[i] = last * 12;
   }
 
   const source = ac.createBufferSource();
-  source.buffer = buf;
+  source.buffer = buffer;
   source.loop = true;
 
-  const lp = ac.createBiquadFilter();
-  lp.type = "lowpass";
-  lp.frequency.value = 400;
+  const lowpass = ac.createBiquadFilter();
+  lowpass.type = "lowpass";
+  lowpass.frequency.value = 400;
 
-  const masterGain = ac.createGain();
-  masterGain.gain.value = 0.12;
+  const master = ac.createGain();
+  master.gain.value = 0.12;
 
-  // slow LFO on filter cutoff (0.05 Hz)
   const lfo = ac.createOscillator();
   lfo.frequency.value = 0.05;
   const lfoGain = ac.createGain();
   lfoGain.gain.value = 200;
   lfo.connect(lfoGain);
-  lfoGain.connect(lp.frequency);
+  lfoGain.connect(lowpass.frequency);
 
-  source.connect(lp);
-  lp.connect(masterGain);
-  masterGain.connect(ac.destination);
+  source.connect(lowpass);
+  lowpass.connect(master);
+  master.connect(ac.destination);
   source.start();
   lfo.start();
 
-  ambienceNodes = {
+  let stopped = false;
+  ambience = {
     stop: () => {
-      source.stop();
-      lfo.stop();
+      if (stopped) return;
+      stopped = true;
+      const now = ac.currentTime;
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(master.gain.value, now);
+      master.gain.linearRampToValueAtTime(0, now + AMBIENCE_FADE);
+      setTimeout(() => {
+        source.stop();
+        lfo.stop();
+        source.disconnect();
+        lfo.disconnect();
+        lfoGain.disconnect();
+        lowpass.disconnect();
+        master.disconnect();
+      }, AMBIENCE_FADE * 1000 + 50);
     },
   };
   ambienceOn = true;

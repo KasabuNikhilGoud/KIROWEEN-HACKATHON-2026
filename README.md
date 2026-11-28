@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="./assets/banner.png" alt="Haunt — Memory OS for AI Coding Agents" width="100%" />
+</div>
+
 # 👻 Haunt — Memory OS for AI Coding Agents
 
 > **Your AI forgets everything. Haunt remembers.**
@@ -67,6 +71,7 @@ npm run dev
 | 👻 **Graveyard** | All memories — glow when recently recalled, fade after 30 days of no use |
 | 🕯️ **Seance** | Ask "why did we pick Postgres?" — get a cited answer from past memories |
 | 🩸 **Hauntings** | Conflicting memories auto-flagged — resolve in one click (keep A / keep B / merge) |
+| **Atmosphere** | Drifting spirit canvas, breathing auras, rune seals, and procedural Web Audio wind |
 
 ---
 

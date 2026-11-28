@@ -13,4 +13,11 @@ body { background: var(--color-void); color: #ece9f5; }
 .fog { background: radial-gradient(ellipse at 20% 10%, #7cffb21a, transparent 50%), radial-gradient(ellipse at 80% 90%, #ffb34714, transparent 50%); }
 @keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
 .spirit { animation: float 6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .spirit { animation: none; } }
+@keyframes glow-pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.35 } }
+.ambience-active { animation: glow-pulse 2s ease-in-out infinite; }
+@keyframes aura-breath {
+  0%,100% { filter: drop-shadow(0 0 4px rgba(124,255,178,0.18)); }
+  50% { filter: drop-shadow(0 0 14px rgba(124,255,178,0.42)); }
+}
+.aura-breath { animation: aura-breath 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .spirit, .ambience-active, .aura-breath { animation: none; } }
