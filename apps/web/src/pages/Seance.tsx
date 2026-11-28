@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import { recall } from "../lib/score";
+import { playSummon } from "../lib/audio";
 import type { Memory } from "../lib/types";
 import { Button, Card } from "../components/ui";
 
@@ -10,7 +11,7 @@ export function Seance({ memories }: { memories: Memory[] }) {
   const results = asked ? recall(asked, memories, 3) : [];
   return (
     <section className="mx-auto max-w-2xl">
-      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setAsked(q); }}>
+      <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); playSummon(); setAsked(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Ask your memory"
           className="flex-1 rounded-lg border border-mist bg-crypt px-4 py-2 text-sm outline-none focus:border-ecto" />
         <Button type="submit"><Sparkles size={16} /> Summon</Button>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Ghost, LogIn, LogOut } from "lucide-react";
+import { Ghost, LogIn, LogOut, Volume2, VolumeX, Wind } from "lucide-react";
+import { isMuted, isAmbienceOn, toggleMute, toggleAmbience } from "./lib/audio";
 import { supabase, signInWithGoogle } from "./lib/supabase";
 import { useHaunt } from "./lib/store";
 import { isFading } from "./lib/score";
@@ -13,7 +14,22 @@ type Tab = "graveyard" | "seance" | "hauntings";
 export default function App() {
   const [email, setEmail] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("graveyard");
+  const [muted, setMuted] = useState(isMuted);
+  const [ambience, setAmbience] = useState(false);
+
+  function handleToggleMute() {
+    const next = toggleMute();
+    setMuted(next);
+    if (next) setAmbience(false);
+  }
+
+  function handleToggleAmbience() {
+    const next = toggleAmbience();
+    setAmbience(next);
+    if (next && muted) { toggleMute(); setMuted(false); }
+  }
   const { memories, hauntings, exorcise, resolve, live } = useHaunt(Boolean(email));
+  void isAmbienceOn; // referenced via state
 
   useEffect(() => {
     if (!supabase) return;
@@ -36,11 +52,19 @@ export default function App() {
           <span className="font-spook text-3xl tracking-wide text-ecto">Haunt</span>
           {!live && <span className="ml-2 rounded-full bg-candle/15 px-2 py-0.5 text-xs text-candle">Demo mode</span>}
         </div>
-        {supabase && (email ? (
-          <Button variant="ghost" onClick={() => supabase!.auth.signOut()}><LogOut size={16} /> {email}</Button>
-        ) : (
-          <Button onClick={signInWithGoogle}><LogIn size={16} /> Sign in with Google</Button>
-        ))}
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" onClick={handleToggleAmbience} aria-label="Toggle ambient sound" title={ambience ? "Stop graveyard wind" : "Play graveyard wind"}>
+            <Wind size={16} className={ambience ? "text-ecto" : "text-zinc-500"} />
+          </Button>
+          <Button variant="ghost" onClick={handleToggleMute} aria-label="Toggle sound">
+            {muted ? <VolumeX size={16} className="text-zinc-500" /> : <Volume2 size={16} className="text-ecto" />}
+          </Button>
+          {supabase && (email ? (
+            <Button variant="ghost" onClick={() => supabase!.auth.signOut()}><LogOut size={16} /> {email}</Button>
+          ) : (
+            <Button onClick={signInWithGoogle}><LogIn size={16} /> Sign in with Google</Button>
+          ))}
+        </div>
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-20">

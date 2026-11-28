@@ -1,4 +1,5 @@
 import type { Haunting, Memory } from "../lib/types";
+import { playHaunting } from "../lib/audio";
 import { Button, Card } from "../components/ui";
 
 export function Hauntings({ hauntings, memories, onResolve }: { hauntings: Haunting[]; memories: Memory[]; onResolve: (h: Haunting, keep: string) => void }) {
@@ -13,7 +14,7 @@ export function Hauntings({ hauntings, memories, onResolve }: { hauntings: Haunt
             {[h.memory_a, h.memory_b].map((id) => (
               <div key={id} className="rounded-xl border border-mist p-4">
                 <p className="mb-3 text-sm text-zinc-200">{byId(id)?.content ?? "(gone)"}</p>
-                <Button variant="ghost" onClick={() => onResolve(h, id)}>Keep this one</Button>
+                <Button variant="ghost" onClick={() => { playHaunting(); onResolve(h, id); }}>Keep this one</Button>
               </div>
             ))}
           </div>
