@@ -1,0 +1,17 @@
+# ---- NEVER commit ----
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.vercel/
+coverage/
+# demo video renders and raw recordings (upload to YouTube instead)
+media/raw/
+*.mp4
+*.mov
+# ---- ALWAYS commit (do not add these here) ----
+# .kiro/   specs, hooks, steering, settings  -> REQUIRED by the rules
+# LICENSE  -> REQUIRED (MIT)

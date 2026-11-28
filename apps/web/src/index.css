@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@theme {
+  --color-void: #0b0a10;
+  --color-crypt: #15131d;
+  --color-mist: #2a2635;
+  --color-ecto: #7cffb2;
+  --color-candle: #ffb347;
+  --color-blood: #e5484d;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-spook: "Creepster", "Inter", cursive;
+}
+body { background: var(--color-void); color: #ece9f5; }
+.fog { background: radial-gradient(ellipse at 20% 10%, #7cffb21a, transparent 50%), radial-gradient(ellipse at 80% 90%, #ffb34714, transparent 50%); }
+@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.spirit { animation: float 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .spirit { animation: none; } }

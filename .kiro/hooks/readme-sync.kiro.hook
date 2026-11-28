@@ -1,0 +1,1 @@
+{"enabled":true,"name":"Docs sync","description":"Update README when MCP tools change","version":"1","when":{"type":"fileEdited","patterns":["apps/mcp-server/src/tools/**/*.ts"]},"then":{"type":"askAgent","prompt":"Update the MCP tools table in README.md to match the current tool names, inputs and outputs."}}

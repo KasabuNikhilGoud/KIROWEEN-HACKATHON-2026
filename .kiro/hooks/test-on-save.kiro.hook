@@ -1,0 +1,1 @@
+{"enabled":true,"name":"Write/update tests","description":"Keep unit tests in sync with logic files","version":"1","when":{"type":"fileEdited","patterns":["apps/web/src/lib/**/*.ts","apps/mcp-server/src/**/*.ts"]},"then":{"type":"askAgent","prompt":"For the edited file, create or update a Vitest test next to it covering its main behaviour, then run the tests and fix failures."}}

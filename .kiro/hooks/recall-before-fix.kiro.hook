@@ -1,0 +1,1 @@
+{"enabled":true,"name":"Recall past bugs","description":"Before fixing, check whether this bug was seen before","version":"1","when":{"type":"promptSubmit"},"then":{"type":"askAgent","prompt":"If the request mentions an error or bug, first call haunt `recall` with the error text and use any past fix you find. After fixing, call `remember` with type 'bug'."}}

@@ -1,0 +1,12 @@
+# Rules checklist — tick every box before submitting (verify on kiroween.devpost.com/rules)
+- [ ] Joined hackathon on Devpost; requested 4,000 Kiro credits before **Dec 1, 12:00 PM PT**
+- [ ] Repo created after Oct 30 2026; commit history shows the build; pre-existing code disclosed
+- [ ] Public **GitHub** repo, **MIT LICENSE** detected by GitHub (shown in sidebar)
+- [ ] `/.kiro` at root, committed, not in .gitignore (`git check-ignore .kiro` prints nothing)
+- [ ] Working public URL (Vercel); Demo Mode works without login
+- [ ] README: what it is, how to run, how to test, MCP setup
+- [ ] YouTube video public, **< 3:00**, English captions
+- [ ] Category = Frankenstein; bonus = Best Startup and/or Most Creative
+- [ ] Kiro write-up covers vibe coding, hooks, specs, steering, MCP
+- [ ] Team ≤ 3, all of age, country eligible
+- [ ] Submitted **before Fri Dec 4 2026, 2:00 PM PT** (aim for Dec 3)

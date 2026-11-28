@@ -1,0 +1,1 @@
+{"enabled":true,"name":"Auto-remember decisions","description":"When specs change, extract decisions into Haunt memory","version":"1","when":{"type":"fileEdited","patterns":[".kiro/specs/**/*.md"]},"then":{"type":"askAgent","prompt":"Read the changed spec. Extract every new decision or constraint and call the haunt `remember` MCP tool for each with type 'decision'."}}
